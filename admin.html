@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Traditional Marriage Portfolio</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              DEFAULT: '#D4AF37',
+              50: '#FAF6E9',
+              100: '#F5EDCE',
+              200: '#EBDB9C',
+              300: '#E1C96A',
+              400: '#D7B738',
+              500: '#D4AF37',
+              600: '#B08E20',
+              700: '#846B18',
+              800: '#584710',
+              900: '#2C2408',
+            },
+            emerald: {
+              950: '#07281D',
+              900: '#0C3B2B',
+              800: '#165B43',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+    .admin-tab.active {
+      background-color: #0c3b2b;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .admin-tab {
+      transition: all 0.2s ease;
+    }
+  </style>
+</head>
+<body class="min-height-screen text-slate-800 antialiased">
+
+  <!-- ==================== LOGIN MODAL ==================== -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200 text-center">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-4 border border-emerald-300">
+        <i data-lucide="lock" class="w-8 h-8"></i>
+      </div>
+      <h2 class="font-serif text-2xl font-bold text-slate-900 mb-1">Wedding Admin Portal</h2>
+      <p class="text-xs text-slate-500 mb-6">Enter your master password to customize couple details, manage RSVPs, and prepare for hosting.</p>
+
+      <form id="login-form" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5" for="login-password">Admin Password</label>
+          <div class="relative">
+            <input type="password" id="login-password" required placeholder="Enter password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm transition-all">
+            <button type="button" id="toggle-pwd-btn" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">
+            Default master password: <strong class="text-emerald-700 font-mono">foreverlove2025</strong>
+          </p>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-semibold text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Unlock Dashboard</span>
+        </button>
+      </form>
+      <div id="login-error" class="hidden mt-4 p-2.5 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg">
+        Incorrect password. Please try again.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN DASHBOARD LAYOUT ==================== -->
+  <div id="admin-dashboard-container" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-emerald-950 text-white border-b border-gold-400/40 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400 flex items-center justify-center text-gold-300 font-bold">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-serif text-lg font-bold text-white flex items-center gap-2">
+            <span>Traditional Marriage Studio</span>
+            <span class="text-[10px] uppercase font-mono font-bold tracking-wider bg-gold-500/20 text-gold-300 px-2 py-0.5 rounded-full border border-gold-400/30">Live Mode</span>
+          </h1>
+          <p class="text-xs text-stone-300">Customizer &amp; RSVP Command Center</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- View Live Site -->
+        <a href="index.html" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>View Live Site</span>
+        </a>
+
+        <!-- Export Ready for Hosting -->
+        <button id="btn-header-export" class="px-3.5 py-1.5 rounded-lg bg-gold-600 hover:bg-gold-500 text-stone-900 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export for Hosting</span>
+        </button>
+
+        <!-- Logout -->
+        <button id="btn-logout" class="p-2 text-stone-300 hover:text-white rounded-lg hover:bg-emerald-900 transition-colors" title="Log Out">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Workspace -->
+    <div class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Sidebar Navigation -->
+      <aside class="lg:col-span-3 space-y-1">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-1">
+          <p class="text-[11px] uppercase font-bold tracking-wider text-slate-400 px-3 py-1.5">Settings &amp; Content</p>
+          <button class="admin-tab active w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-couple">
+            <i data-lucide="heart" class="w-4 h-4 text-emerald-600"></i>
+            <span>Couple &amp; Ceremony</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-event">
+            <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+            <span>Date, Time &amp; Venue</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-audio">
+            <i data-lucide="music" class="w-4 h-4 text-emerald-600"></i>
+            <span>Background Music</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-story">
+            <i data-lucide="book-open" class="w-4 h-4 text-emerald-600"></i>
+            <span>Love Story Milestones</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-schedule">
+            <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
+            <span>Program &amp; Schedule</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-dress">
+            <i data-lucide="palette" class="w-4 h-4 text-emerald-600"></i>
+            <span>Aso Ebi &amp; Dress Code</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-gallery">
+            <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+            <span>Photo Gallery</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-registry">
+            <i data-lucide="gift" class="w-4 h-4 text-emerald-600"></i>
+            <span>Bank &amp; Gift Registry</span>
+          </button>
+
+          <p class="text-[11px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3 pb-1.5">Guests &amp; Hosting</p>
+          <button class="admin-tab w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-rsvps">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+              <span>RSVP Responses</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold" id="badge-rsvp-count">0</span>
+          </button>
+          <button class="admin-tab w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-wishes">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+              <span>Wishes Wall</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-gold-100 text-gold-800 text-[10px] font-bold" id="badge-wish-count">0</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-hosting">
+            <i data-lucide="rocket" class="w-4 h-4 text-emerald-600"></i>
+            <span>Hosting Guide &amp; Backup</span>
+          </button>
+          <button class="admin-tab w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 text-left" data-target="tab-security">
+            <i data-lucide="shield" class="w-4 h-4 text-emerald-600"></i>
+            <span>Security &amp; Password</span>
+          </button>
+        </div>
+
+        <!-- Quick Save Floating Notification Card -->
+        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 text-xs text-emerald-900 space-y-2">
+          <div class="flex items-center gap-2 font-bold">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+            <span>Live Auto-Sync</span>
+          </div>
+          <p class="text-[11px] text-emerald-700">Any changes you save update your live browser preview immediately!</p>
+        </div>
+      </aside>
+
+      <!-- Main Tab Content Area -->
+      <main class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        
+        <!-- ==================== TAB 1: COUPLE & CEREMONY ==================== -->
+        <section id="tab-couple" class="tab-pane">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Couple &amp; Ceremony Details</h3>
+              <p class="text-xs text-slate-500">Edit the names, monogram, hashtag, and introductory messages.</p>
+            </div>
+            <button class="btn-save-all px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Changes</span>
+            </button>
+          </div>
+
+          <form id="form-couple" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-brideFirstName">Bride First Name</label>
+                <input type="text" id="f-brideFirstName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-brideLastName">Bride Last Name / Family</label>
+                <input type="text" id="f-brideLastName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-groomFirstName">Groom First Name</label>
+                <input type="text" id="f-groomFirstName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-groomLastName">Groom Last Name / Family</label>
+                <input type="text" id="f-groomLastName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-monogram">Couple Monogram / Initials (Seal)</label>
+                <input type="text" id="f-monogram" placeholder="e.g. A &amp; C" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-hashtag">Official Wedding Hashtag</label>
+                <input type="text" id="f-hashtag" placeholder="#TheGoldenUnion2025" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-tagline">Romantic Tagline / Subtitle</label>
+              <input type="text" id="f-tagline" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-introText">Welcome &amp; Invitation Message</label>
+              <textarea id="f-introText" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none"></textarea>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <label class="block text-xs font-semibold text-slate-700" for="f-heroImage">Hero Portrait Photo</label>
+              
+              <div class="flex flex-col sm:flex-row gap-4 items-center">
+                <!-- Preview -->
+                <div class="w-28 h-28 rounded-xl border-2 border-gold-300 overflow-hidden bg-white shrink-0 shadow-sm relative">
+                  <img id="hero-img-preview" src="" alt="Hero Preview" class="w-full h-full object-cover">
+                </div>
+
+                <!-- Upload options -->
+                <div class="flex-1 space-y-2 w-full">
+                  <div class="flex items-center gap-3">
+                    <label class="px-3.5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition-all shadow-sm">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                      <span>Upload Photo from Computer / Phone</span>
+                      <input type="file" id="hero-file-input" accept="image/*" class="hidden">
+                    </label>
+                    <span class="text-xs text-slate-400 font-medium">or paste link below</span>
+                  </div>
+
+                  <input type="text" id="f-heroImage" placeholder="Image URL (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:border-emerald-600 outline-none bg-white">
+                  <p class="text-[11px] text-slate-400">Supported: Upload JPG, PNG, WEBP from your device, or paste any image link.</p>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== TAB 2: DATE & VENUE ==================== -->
+        <section id="tab-event" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Date, Time &amp; Location</h3>
+              <p class="text-xs text-slate-500">Configure event timing, venue details, and map links.</p>
+            </div>
+            <button class="btn-save-all px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Changes</span>
+            </button>
+          </div>
+
+          <form id="form-event" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-ceremonyName">Ceremony Full Name</label>
+                <input type="text" id="f-ceremonyName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-culturalTitle">Cultural Rite Name</label>
+                <input type="text" id="f-culturalTitle" placeholder="e.g. Igba Nkwu Nwanyi" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-date">Event Date (YYYY-MM-DD)</label>
+                <input type="date" id="f-date" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-time">Event Time</label>
+                <input type="text" id="f-time" placeholder="1:00 PM West Africa Time" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-venueName">Venue Name</label>
+              <input type="text" id="f-venueName" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-address">Full Address</label>
+              <input type="text" id="f-address" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-googleMapsUrl">Google Maps Link</label>
+              <input type="text" id="f-googleMapsUrl" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== TAB 3: AUDIO ==================== -->
+        <section id="tab-audio" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Background Love Song</h3>
+              <p class="text-xs text-slate-500">Set the romantic soundtrack that plays in the background.</p>
+            </div>
+            <button class="btn-save-all px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Changes</span>
+            </button>
+          </div>
+
+          <form id="form-audio" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-audioTitle">Track Title</label>
+              <input type="text" id="f-audioTitle" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-audioArtist">Artist / Ensemble</label>
+              <input type="text" id="f-audioArtist" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-audioUrl">Audio MP3 Stream URL</label>
+              <input type="text" id="f-audioUrl" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+              <p class="text-[11px] text-slate-400 mt-1">Provide a direct .mp3 link (from Pixabay audio, Dropbox direct link, GitHub raw, etc.).</p>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== TAB 4: LOVE STORY ==================== -->
+        <section id="tab-story" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Love Story Milestones</h3>
+              <p class="text-xs text-slate-500">Chronicle how the couple met, the journey, and the proposal.</p>
+            </div>
+            <button id="btn-add-story" class="px-3.5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Milestone</span>
+            </button>
+          </div>
+
+          <div id="admin-story-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: SCHEDULE ==================== -->
+        <section id="tab-schedule" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Ceremony Itinerary / Program</h3>
+              <p class="text-xs text-slate-500">Order of events for the traditional rites and festivities.</p>
+            </div>
+            <button id="btn-add-schedule" class="px-3.5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Program Item</span>
+            </button>
+          </div>
+
+          <div id="admin-schedule-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: DRESS CODE ==================== -->
+        <section id="tab-dress" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Aso Ebi &amp; Color Theme</h3>
+              <p class="text-xs text-slate-500">Specify colors and attire guidance for your guests.</p>
+            </div>
+            <button class="btn-save-all px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Changes</span>
+            </button>
+          </div>
+
+          <div class="space-y-4 mb-6">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-dressTheme">Dress Code Theme</label>
+              <input type="text" id="f-dressTheme" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-dressDesc">Attire Guidelines</label>
+              <textarea id="f-dressDesc" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 pb-2 border-t border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Color Swatches</h4>
+            <button id="btn-add-swatch" class="text-xs text-emerald-800 font-bold hover:underline flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Swatch</span>
+            </button>
+          </div>
+
+          <div id="admin-swatches-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 7: GALLERY ==================== -->
+        <section id="tab-gallery" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Photo Gallery Manager</h3>
+              <p class="text-xs text-slate-500">Upload your own wedding photos from your phone/computer or paste image links.</p>
+            </div>
+            <button class="btn-save-all px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Changes</span>
+            </button>
+          </div>
+
+          <!-- Add New Photo Box -->
+          <div class="mb-8 p-6 rounded-2xl bg-gradient-to-r from-emerald-50 via-gold-50/30 to-slate-50 border-2 border-dashed border-emerald-300 shadow-sm">
+            <h4 class="font-bold text-sm text-emerald-950 mb-1 flex items-center gap-2">
+              <i data-lucide="image-plus" class="w-4 h-4 text-emerald-700"></i>
+              <span>Add a New Photo to Gallery</span>
+            </h4>
+            <p class="text-xs text-slate-500 mb-4">Upload a picture directly from your device, or paste a link.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              <!-- Upload or URL inputs -->
+              <div class="md:col-span-5 space-y-3">
+                <label class="block w-full p-4 rounded-xl border border-slate-300 bg-white hover:border-emerald-600 cursor-pointer text-center transition-all group shadow-sm">
+                  <i data-lucide="upload-cloud" class="w-7 h-7 text-emerald-700 mx-auto mb-1.5 group-hover:scale-110 transition-transform"></i>
+                  <span class="block text-xs font-bold text-slate-800">Select Image from Device</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">JPG, PNG, WEBP (Auto-optimized)</span>
+                  <input type="file" id="new-photo-file-input" accept="image/*" class="hidden">
+                </label>
+
+                <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold justify-center">
+                  <span>— OR PASTE LINK —</span>
+                </div>
+
+                <input type="text" id="new-photo-url-input" placeholder="Image URL (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-emerald-600">
+              </div>
+
+              <!-- Metadata inputs -->
+              <div class="md:col-span-4 space-y-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Caption / Title</label>
+                  <input type="text" id="new-photo-caption-input" placeholder="e.g. Traditional First Dance" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Gallery Category</label>
+                  <select id="new-photo-category-input" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-emerald-600">
+                    <option value="traditional">Traditional Attire &amp; Rites</option>
+                    <option value="pre-wedding">Pre-Wedding Shoot</option>
+                    <option value="moments">Special Moments &amp; Family</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Preview & Add Button -->
+              <div class="md:col-span-3 text-center space-y-3">
+                <div class="w-full h-28 rounded-xl border border-slate-300 bg-white overflow-hidden flex items-center justify-center relative shadow-inner">
+                  <img id="new-photo-preview" src="" alt="Preview" class="hidden w-full h-full object-cover">
+                  <div id="new-photo-preview-placeholder" class="text-xs text-slate-400 flex flex-col items-center gap-1">
+                    <i data-lucide="image" class="w-6 h-6 text-slate-300"></i>
+                    <span>Photo Preview</span>
+                  </div>
+                </div>
+                <button type="button" id="btn-submit-new-photo" class="w-full py-2.5 px-4 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>Add to Gallery</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 pb-3 mb-2 border-b border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Current Gallery Photos (<span id="gallery-photo-count">0</span>)</h4>
+            <span class="text-[11px] text-slate-400">Click delete to remove or change photo file below</span>
+          </div>
+
+          <div id="admin-gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 8: REGISTRY ==================== -->
+        <section id="tab-registry" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Bank &amp; Monetary Gift Registry</h3>
+              <p class="text-xs text-slate-500">Bank accounts for loved ones honoring the couple.</p>
+            </div>
+            <button class="btn-save-all px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save Changes</span>
+            </button>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-registryNote">Registry Note to Guests</label>
+            <textarea id="f-registryNote" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 pb-2 border-t border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Bank Accounts</h4>
+            <button id="btn-add-account" class="text-xs text-emerald-800 font-bold hover:underline flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Account</span>
+            </button>
+          </div>
+
+          <div id="admin-accounts-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 9: RSVPS ==================== -->
+        <section id="tab-rsvps" class="tab-pane hidden">
+          <div class="flex flex-wrap items-center justify-between pb-4 mb-6 border-b border-slate-100 gap-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">RSVP Responses &amp; Guest List</h3>
+              <p class="text-xs text-slate-500">Live guest responses with attendance and contact numbers.</p>
+            </div>
+            <button id="btn-export-csv" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Export Guests (CSV)</span>
+            </button>
+          </div>
+
+          <!-- Quick Metrics Bar -->
+          <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="block text-2xl font-bold text-slate-900" id="stat-total-rsvps">0</span>
+              <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total Responses</span>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="block text-2xl font-bold text-emerald-800" id="stat-total-attending">0</span>
+              <span class="text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">Guests Attending</span>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+              <span class="block text-2xl font-bold text-rose-800" id="stat-total-declined">0</span>
+              <span class="text-[11px] uppercase tracking-wider text-rose-700 font-semibold">Declined</span>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-50 text-[10px] uppercase font-bold text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Guest Name</th>
+                  <th class="p-3">Phone / Contact</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Count</th>
+                  <th class="p-3">Note</th>
+                  <th class="p-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-rsvp-table-body" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 10: WISHES ==================== -->
+        <section id="tab-wishes" class="tab-pane hidden">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-slate-900">Goodwill Wishes Moderation</h3>
+              <p class="text-xs text-slate-500">Review, manage, or delete messages left by guests.</p>
+            </div>
+          </div>
+
+          <div id="admin-wishes-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 11: HOSTING GUIDE & BACKUP ==================== -->
+        <section id="tab-hosting" class="tab-pane hidden">
+          <div class="pb-4 mb-6 border-b border-slate-100">
+            <h3 class="font-serif text-xl font-bold text-slate-900">How to Host Your Site (Free &amp; 1-Click)</h3>
+            <p class="text-xs text-slate-500">Deploy your wedding portfolio permanently to Vercel, Netlify, or GitHub Pages.</p>
+          </div>
+
+          <div class="space-y-6">
+            <div class="p-5 rounded-2xl bg-gold-50 border border-gold-300">
+              <h4 class="font-bold text-sm text-gold-900 mb-2 flex items-center gap-2">
+                <i data-lucide="check-circle" class="w-4 h-4 text-gold-700"></i>
+                <span>Step 1: Download your updated `data.js`</span>
+              </h4>
+              <p class="text-xs text-gold-800 leading-relaxed mb-4">
+                When you make edits in this Admin Dashboard, they are saved instantly to your current browser. To ensure your custom couple names, photos, and stories appear for all guests across the globe, download the file below and replace the existing <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-gold-200">data.js</code> in your project folder!
+              </p>
+              <button id="btn-download-data-js" class="btn-gold !py-2 !px-4 !text-xs font-bold">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Download data.js File</span>
+              </button>
+            </div>
+
+            <!-- Deployment Options -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Vercel -->
+              <div class="p-4 rounded-xl border border-slate-200 hover:border-emerald-600 transition-all bg-white">
+                <div class="flex items-center gap-2 font-bold text-sm mb-2 text-slate-900">
+                  <span class="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center text-xs">▲</span>
+                  <span>Vercel (Recommended)</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">1. Push your folder to GitHub.<br>2. Import into Vercel.<br>3. Instant custom domain &amp; SSL!</p>
+                <a href="https://vercel.com/new" target="_blank" class="text-xs text-emerald-700 font-bold hover:underline flex items-center gap-1">
+                  <span>Open Vercel</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+
+              <!-- Netlify -->
+              <div class="p-4 rounded-xl border border-slate-200 hover:border-emerald-600 transition-all bg-white">
+                <div class="flex items-center gap-2 font-bold text-sm mb-2 text-slate-900">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs">◆</span>
+                  <span>Netlify Drop</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">Drag and drop this entire project folder into Netlify Drop for instant 60-second hosting.</p>
+                <a href="https://app.netlify.com/drop" target="_blank" class="text-xs text-emerald-700 font-bold hover:underline flex items-center gap-1">
+                  <span>Open Netlify Drop</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+
+              <!-- GitHub Pages -->
+              <div class="p-4 rounded-xl border border-slate-200 hover:border-emerald-600 transition-all bg-white">
+                <div class="flex items-center gap-2 font-bold text-sm mb-2 text-slate-900">
+                  <i data-lucide="github" class="w-5 h-5"></i>
+                  <span>GitHub Pages</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">Enable GitHub Pages in your repository Settings &gt; Pages &gt; branch: main / root.</p>
+              </div>
+            </div>
+
+            <!-- Factory Reset Option -->
+            <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <h5 class="text-xs font-bold text-slate-700">Reset to Defaults</h5>
+                <p class="text-[11px] text-slate-400">Clear all local edits and restore the initial sample couple.</p>
+              </div>
+              <button id="btn-reset-defaults" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold">
+                Reset to Sample
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 12: SECURITY ==================== -->
+        <section id="tab-security" class="tab-pane hidden">
+          <div class="pb-4 mb-6 border-b border-slate-100">
+            <h3 class="font-serif text-xl font-bold text-slate-900">Security &amp; Master Password</h3>
+            <p class="text-xs text-slate-500">Change the password required to access this dashboard.</p>
+          </div>
+
+          <form id="form-security" class="max-w-md space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-newPassword">New Admin Password</label>
+              <input type="password" id="f-newPassword" required placeholder="Choose a secure password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="f-confirmPassword">Confirm New Password</label>
+              <input type="password" id="f-confirmPassword" required placeholder="Confirm password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">
+            </div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold">
+              Update Password
+            </button>
+          </form>
+          <div id="pwd-change-success" class="hidden mt-4 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs border border-emerald-200">
+            Password updated successfully! Remember it for future logins.
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Main Admin JavaScript Logic -->
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

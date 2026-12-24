@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Traditional Marriage Ceremony | Digital Invitation</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              DEFAULT: '#D4AF37',
+              50: '#FAF6E9',
+              100: '#F5EDCE',
+              200: '#EBDB9C',
+              300: '#E1C96A',
+              400: '#D7B738',
+              500: '#D4AF37',
+              600: '#B08E20',
+              700: '#846B18',
+              800: '#584710',
+              900: '#2C2408',
+            },
+            emerald: {
+              950: '#07281D',
+              900: '#0C3B2B',
+              800: '#165B43',
+            },
+            burgundy: {
+              900: '#420F18',
+              800: '#631B27',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-stone-800 antialiased selection:bg-gold-200 selection:text-emerald-950">
+
+  <!-- ==================== WAX SEAL INVITATION OVERLAY ==================== -->
+  <div id="invitation-envelope-overlay">
+    <div class="envelope-card">
+      <!-- Top Wax Seal Button -->
+      <div class="wax-seal" id="btn-open-envelope" title="Click to unseal your invitation">
+        <span id="seal-monogram">A &amp; C</span>
+      </div>
+
+      <p class="font-script text-3xl text-gold-600 mb-1">Together with our families</p>
+      <h2 class="font-serif text-3xl md:text-4xl font-bold text-stone-900 tracking-wide mb-3" id="overlay-couple-names">
+        Adaobi &amp; Chukwuemeka
+      </h2>
+      <div class="w-16 h-0.5 bg-gold-400 mx-auto my-3"></div>
+      <p class="text-sm uppercase tracking-widest text-stone-500 font-semibold mb-2" id="overlay-ceremony-type">
+        Traditional Marriage Ceremony (Igba Nkwu)
+      </p>
+      <p class="text-stone-600 text-sm italic mb-6 max-w-sm mx-auto" id="overlay-date-location">
+        November 28, 2026 &bull; Victoria Crest, Lagos
+      </p>
+
+      <button id="btn-reveal-invitation" class="btn-gold w-full text-base tracking-wider uppercase font-semibold">
+        <i data-lucide="mail-open" class="w-4 h-4"></i>
+        <span>Open Wedding Invitation</span>
+      </button>
+
+      <p class="text-xs text-stone-400 mt-4 flex items-center justify-center gap-1">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-500"></i>
+        <span>Tap to play music and begin the celebration</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING MUSIC PLAYER ==================== -->
+  <div class="floating-music-btn" id="music-toggle-btn" title="Toggle background music">
+    <div class="vinyl-disc vinyl-paused" id="vinyl-icon">
+      <i data-lucide="music" class="w-3.5 h-3.5 text-gold-300"></i>
+    </div>
+    <div class="hidden sm:flex flex-col text-left">
+      <span class="text-[10px] uppercase tracking-wider text-gold-300 font-bold" id="music-status-text">Play Music</span>
+      <span class="text-xs font-serif text-white truncate max-w-[140px]" id="music-title-text">Traditional Melodies</span>
+    </div>
+    <audio id="bg-audio" loop preload="auto"></audio>
+  </div>
+
+  <!-- ==================== CULTURAL RIBBON HEADER ==================== -->
+  <div class="cultural-ribbon"></div>
+
+  <!-- ==================== STICKY NAVIGATION ==================== -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gold-200/60 transition-all duration-300" id="main-header">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <!-- Monogram Logo -->
+      <a href="#hero" class="flex items-center gap-2 group text-decoration-none">
+        <div class="w-10 h-10 rounded-full border border-gold-400 bg-gold-50 flex items-center justify-center text-gold-700 font-script text-2xl group-hover:scale-105 transition-transform" id="nav-monogram">
+          A&amp;C
+        </div>
+        <span class="font-serif text-xl font-bold tracking-wider text-stone-900 group-hover:text-gold-700 transition-colors" id="nav-couple-names">
+          Adaobi &amp; Chukwuemeka
+        </span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden lg:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-stone-600">
+        <a href="#story" class="hover:text-gold-600 transition-colors">Our Story</a>
+        <a href="#traditions" class="hover:text-gold-600 transition-colors">Traditional Rites</a>
+        <a href="#itinerary" class="hover:text-gold-600 transition-colors">Program</a>
+        <a href="#dress-code" class="hover:text-gold-600 transition-colors">Aso Ebi &amp; Attire</a>
+        <a href="#gallery" class="hover:text-gold-600 transition-colors">Gallery</a>
+        <a href="#registry" class="hover:text-gold-600 transition-colors">Registry</a>
+        <a href="#wishes" class="hover:text-gold-600 transition-colors">Wishes</a>
+        <a href="#rsvp" class="btn-gold !py-2 !px-5 !text-xs !shadow-sm">RSVP</a>
+      </nav>
+
+      <!-- Mobile Menu Toggle Button -->
+      <button id="mobile-menu-btn" class="lg:hidden p-2 text-stone-700 hover:text-gold-600 focus:outline-none">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-b border-gold-200 px-6 py-5 space-y-4 text-center font-medium">
+      <a href="#story" class="block text-stone-700 hover:text-gold-600 mobile-nav-link">Our Story</a>
+      <a href="#traditions" class="block text-stone-700 hover:text-gold-600 mobile-nav-link">Traditional Rites</a>
+      <a href="#itinerary" class="block text-stone-700 hover:text-gold-600 mobile-nav-link">Program &amp; Venue</a>
+      <a href="#dress-code" class="block text-stone-700 hover:text-gold-600 mobile-nav-link">Aso Ebi &amp; Attire</a>
+      <a href="#gallery" class="block text-stone-700 hover:text-gold-600 mobile-nav-link">Photo Gallery</a>
+      <a href="#registry" class="block text-stone-700 hover:text-gold-600 mobile-nav-link">Gift Registry</a>
+      <a href="#wishes" class="block text-stone-700 hover:text-gold-600 mobile-nav-link">Goodwill Messages</a>
+      <a href="#rsvp" class="btn-gold block text-center !py-2.5 mobile-nav-link">RSVP Now</a>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="hero" class="relative pt-12 pb-24 md:py-28 overflow-hidden bg-gradient-to-b from-stone-50 via-white to-gold-50/40">
+    <canvas id="sparkle-canvas"></canvas>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-20 text-center">
+      <!-- Traditional Royal Tag -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold-300 bg-gold-100/60 text-gold-800 text-xs font-semibold uppercase tracking-widest mb-6 shadow-sm">
+        <i data-lucide="crown" class="w-3.5 h-3.5 text-gold-600"></i>
+        <span id="hero-cultural-title">Igba Nkwu Nwanyi Ceremony</span>
+      </div>
+
+      <!-- Couple Names in Majestic Typography -->
+      <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-stone-900 mb-4 leading-tight">
+        <span id="hero-bride-name">Adaobi</span>
+        <span class="font-script text-5xl sm:text-7xl md:text-8xl text-gold-600 mx-2">&amp;</span>
+        <span id="hero-groom-name">Chukwuemeka</span>
+      </h1>
+
+      <p class="font-script text-2xl sm:text-3xl text-gold-700 mb-4" id="hero-tagline">
+        Two Souls, Two Families, Bound in Heritage &amp; Eternal Love
+      </p>
+
+      <p class="max-w-2xl mx-auto text-stone-600 text-sm sm:text-base leading-relaxed mb-8" id="hero-intro-text">
+        With gratitude to God and the blessings of our parents, we invite you to witness our traditional marriage rites as we honor our ancestors and celebrate our eternal union.
+      </p>
+
+      <!-- Couple Portrait Showcase with Gold Frame -->
+      <div class="relative max-w-lg mx-auto mb-12">
+        <div class="relative rounded-2xl overflow-hidden p-2.5 bg-gradient-to-tr from-gold-500 via-gold-200 to-emerald-800 shadow-2xl">
+          <img id="hero-couple-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80" alt="Couple Portrait" class="w-full h-80 sm:h-96 object-cover rounded-xl shadow-inner">
+          <div class="absolute bottom-5 inset-x-5 glass-card py-2.5 px-4 text-center">
+            <span class="font-mono text-xs uppercase tracking-widest text-gold-700 font-bold" id="hero-hashtag">#TheGoldenUnion2025</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Quick Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-stone-700 mb-10">
+        <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gold-200 shadow-sm">
+          <i data-lucide="calendar" class="w-4 h-4 text-gold-600"></i>
+          <span id="hero-date-badge">Saturday, November 28, 2026</span>
+        </div>
+        <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gold-200 shadow-sm">
+          <i data-lucide="clock" class="w-4 h-4 text-gold-600"></i>
+          <span id="hero-time-badge">1:00 PM WAT</span>
+        </div>
+        <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gold-200 shadow-sm">
+          <i data-lucide="map-pin" class="w-4 h-4 text-gold-600"></i>
+          <span id="hero-venue-badge">Royal Heritage Palace, Lekki, Lagos</span>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN TIMER -->
+      <div class="max-w-xl mx-auto mb-10">
+        <p class="text-xs uppercase tracking-widest font-semibold text-stone-400 mb-3">Counting Down to the Royal Nuptials</p>
+        <div class="grid grid-cols-4 gap-3 sm:gap-4 text-center">
+          <div class="countdown-box">
+            <span class="block font-serif text-3xl sm:text-4xl font-bold text-stone-900" id="cd-days">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-700 font-semibold">Days</span>
+          </div>
+          <div class="countdown-box">
+            <span class="block font-serif text-3xl sm:text-4xl font-bold text-stone-900" id="cd-hours">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-700 font-semibold">Hours</span>
+          </div>
+          <div class="countdown-box">
+            <span class="block font-serif text-3xl sm:text-4xl font-bold text-stone-900" id="cd-minutes">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-700 font-semibold">Minutes</span>
+          </div>
+          <div class="countdown-box">
+            <span class="block font-serif text-3xl sm:text-4xl font-bold text-stone-900" id="cd-seconds">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-wider text-gold-700 font-semibold">Seconds</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Call to Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="#rsvp" class="btn-gold text-sm uppercase tracking-wider">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>RSVP Joyfully</span>
+        </a>
+        <a href="#itinerary" class="btn-outline-gold text-sm uppercase tracking-wider">
+          <i data-lucide="scroll" class="w-4 h-4 text-gold-600"></i>
+          <span>View Program &amp; Venue</span>
+        </a>
+        <a href="#wishes" class="btn-outline-gold text-sm uppercase tracking-wider">
+          <i data-lucide="heart" class="w-4 h-4 text-gold-600"></i>
+          <span>Send Love Note</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TRADITIONAL RITES & SIGNIFICANCE ==================== -->
+  <section id="traditions" class="py-20 bg-emerald-950 text-white relative overflow-hidden">
+    <!-- Subtle background pattern -->
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#d4af37_1px,transparent_1px)] [background-size:24px_24px]"></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <p class="font-script text-3xl text-gold-300 mb-2">Sacred Customs &amp; Lineage</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white tracking-wide">
+          The Sacred Rites of Our Heritage
+        </h2>
+        <div class="w-20 h-0.5 bg-gold-400 mx-auto my-4"></div>
+        <p class="text-sm text-stone-300 leading-relaxed">
+          In our ancestral tradition, a marriage is not merely between two individuals, but a sacred covenant linking two families, communities, and generations.
+        </p>
+      </div>
+
+      <!-- Highlights Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="cultural-highlights-container">
+        <!-- Rendered via JavaScript -->
+      </div>
+
+      <!-- Highlight Wine Carrying Callout -->
+      <div class="mt-12 p-8 rounded-2xl border border-gold-500/40 bg-gradient-to-r from-emerald-900 to-emerald-950 shadow-xl flex flex-col md:flex-row items-center gap-6">
+        <div class="w-16 h-16 rounded-full bg-gold-500/20 border border-gold-400 flex items-center justify-center shrink-0">
+          <i data-lucide="glass-water" class="w-8 h-8 text-gold-300"></i>
+        </div>
+        <div>
+          <h4 class="font-serif text-2xl font-bold text-gold-200 mb-1">The Climax: The Wine Carrying Search (Igba Nkwu)</h4>
+          <p class="text-sm text-stone-300 leading-relaxed">
+            Amidst cheers, dancing, and watchful eyes, the radiant bride will be handed a carved calabash cup filled with palm wine. She will gracefully navigate through the gathered assembly, gracefully turning down eager suitors until she discovers her beloved Chukwuemeka, kneeling before him to share the sacred drink as he drinks and places a gift in her cup.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== OUR LOVE STORY ==================== -->
+  <section id="story" class="py-24 bg-white relative">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-xl mx-auto mb-16">
+        <p class="font-script text-3xl text-gold-600 mb-1">How Our Forever Began</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">Our Love Journey</h2>
+        <div class="w-16 h-0.5 bg-gold-400 mx-auto my-3"></div>
+        <p class="text-sm text-stone-500">Every love story is beautiful, but ours is our favorite ancestral symphony.</p>
+      </div>
+
+      <!-- Timeline Container -->
+      <div class="relative" id="love-story-timeline">
+        <div class="timeline-stem"></div>
+        <div class="space-y-12" id="story-milestones-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== EVENT ITINERARY & VENUE ==================== -->
+  <section id="itinerary" class="py-24 bg-stone-50/70 border-y border-gold-200/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-xl mx-auto mb-16">
+        <p class="font-script text-3xl text-gold-600 mb-1">Join the Celebration</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">Event Program &amp; Venue</h2>
+        <div class="w-16 h-0.5 bg-gold-400 mx-auto my-3"></div>
+        <p class="text-sm text-stone-500">Please arrive promptly to share every moment with us.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Program Schedule -->
+        <div class="lg:col-span-7 space-y-4" id="program-schedule-container">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Venue Card & Location Actions -->
+        <div class="lg:col-span-5 glass-card p-6 sm:p-8 space-y-6">
+          <div class="flex items-center gap-3 border-b border-gold-200 pb-4">
+            <div class="w-10 h-10 rounded-full bg-gold-100 flex items-center justify-center text-gold-700">
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif text-xl font-bold text-stone-900" id="venue-card-title">The Royal Heritage Palace</h3>
+              <p class="text-xs text-stone-500">Official Ceremony Grounds</p>
+            </div>
+          </div>
+
+          <div>
+            <span class="text-xs uppercase tracking-wider font-semibold text-stone-400 block mb-1">Venue Address</span>
+            <p class="text-sm text-stone-700 font-medium leading-relaxed" id="venue-card-address">
+              Plot 14 Victoria Crest Avenue, Lekki Phase 1, Lagos, Nigeria
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <a id="btn-google-maps" href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="btn-outline-gold w-full text-xs uppercase tracking-wider">
+              <i data-lucide="navigation" class="w-4 h-4 text-gold-600"></i>
+              <span>Open in Google Maps</span>
+            </a>
+
+            <button id="btn-add-calendar" class="btn-gold w-full text-xs uppercase tracking-wider">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              <span>Add to Your Calendar</span>
+            </button>
+          </div>
+
+          <!-- Note on Security & Parking -->
+          <div class="bg-gold-50/60 rounded-xl p-4 border border-gold-200/80 text-xs text-stone-600 space-y-1">
+            <div class="font-semibold text-gold-800 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Guest Comfort &amp; Parking</span>
+            </div>
+            <p>Adequate secured parking and courteous protocol ushers are on site to receive you.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DRESS CODE & ASO EBI ==================== -->
+  <section id="dress-code" class="py-24 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <p class="font-script text-3xl text-gold-600 mb-1">Traditional Splendor</p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mb-3" id="dress-code-title">
+        Aso Ebi &amp; Color Theme
+      </h2>
+      <div class="w-16 h-0.5 bg-gold-400 mx-auto mb-4"></div>
+      <p class="text-sm text-stone-600 max-w-xl mx-auto mb-12" id="dress-code-desc">
+        We encourage our cherished guests to showcase their regal traditional attire (Aso Ebi, Agbada, George, or Isi Agu) in harmony with our royal palette.
+      </p>
+
+      <!-- Color Swatches Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6" id="dress-code-swatches">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PHOTO GALLERY ==================== -->
+  <section id="gallery" class="py-24 bg-stone-50 border-t border-gold-200/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-xl mx-auto mb-12">
+        <p class="font-script text-3xl text-gold-600 mb-1">Cherished Moments</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">Photo &amp; Attire Lookbook</h2>
+        <div class="w-16 h-0.5 bg-gold-400 mx-auto my-3"></div>
+        <p class="text-sm text-stone-500">A glimpse into our celebration of love and culture.</p>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-10" id="gallery-filter-tabs">
+        <button class="gallery-tab active px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-gold-600 text-white shadow-sm" data-filter="all">All</button>
+        <button class="gallery-tab px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-white text-stone-600 hover:text-gold-600 border border-stone-200" data-filter="traditional">Traditional</button>
+        <button class="gallery-tab px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-white text-stone-600 hover:text-gold-600 border border-stone-200" data-filter="pre-wedding">Pre-Wedding</button>
+        <button class="gallery-tab px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-white text-stone-600 hover:text-gold-600 border border-stone-200" data-filter="moments">Moments</button>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" id="gallery-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RSVP SECTION ==================== -->
+  <section id="rsvp" class="py-24 bg-gradient-to-b from-stone-50 to-white relative">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6">
+      <div class="glass-card p-8 sm:p-12 shadow-2xl relative border-gold-300">
+        <div class="text-center mb-8">
+          <p class="font-script text-3xl text-gold-600 mb-1">Kindly Honor Us With Your Presence</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">Digital RSVP</h2>
+          <div class="w-14 h-0.5 bg-gold-400 mx-auto my-3"></div>
+          <p class="text-xs sm:text-sm text-stone-500">
+            Please confirm your attendance to help us prepare royal hospitality for you.
+          </p>
+        </div>
+
+        <!-- RSVP Form -->
+        <form id="rsvp-form" class="space-y-5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" for="rsvp-name">Your Full Name *</label>
+            <input type="text" id="rsvp-name" required placeholder="e.g. Chief &amp; Mrs. Obinna Okafor" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm transition-all bg-white/80">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" for="rsvp-email">Email Address</label>
+              <input type="email" id="rsvp-email" placeholder="youremail@example.com" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm transition-all bg-white/80">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" for="rsvp-phone">Phone / WhatsApp *</label>
+              <input type="tel" id="rsvp-phone" required placeholder="+234 ..." class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm transition-all bg-white/80">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-2">Will You Attend? *</label>
+            <div class="grid grid-cols-2 gap-4">
+              <label class="flex items-center gap-3 p-3.5 rounded-xl border border-gold-300 bg-gold-50/40 cursor-pointer hover:bg-gold-50 transition-colors">
+                <input type="radio" name="rsvp-status" value="attending" checked class="text-gold-600 focus:ring-gold-500">
+                <span class="text-xs sm:text-sm font-semibold text-stone-800">Joyfully Accept</span>
+              </label>
+              <label class="flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 bg-white cursor-pointer hover:bg-stone-50 transition-colors">
+                <input type="radio" name="rsvp-status" value="declined" class="text-stone-400 focus:ring-stone-400">
+                <span class="text-xs sm:text-sm font-semibold text-stone-600">Regretfully Decline</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="guest-count-group">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" for="rsvp-guests">Total Number of Guests Attending</label>
+            <select id="rsvp-guests" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm transition-all bg-white/80">
+              <option value="1">1 Person (Myself only)</option>
+              <option value="2" selected>2 Persons (Myself + 1 Guest)</option>
+              <option value="3">3 Persons</option>
+              <option value="4">4 Persons (Family Table)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" for="rsvp-note">Special Note or Warm Wishes</label>
+            <textarea id="rsvp-note" rows="3" placeholder="Leave a sweet congratulatory note for the couple..." class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm transition-all bg-white/80"></textarea>
+          </div>
+
+          <button type="submit" class="btn-gold w-full !py-3.5 text-sm uppercase tracking-wider font-bold">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Submit RSVP</span>
+          </button>
+        </form>
+
+        <!-- Success Toast Message -->
+        <div id="rsvp-success-message" class="hidden mt-6 p-6 rounded-2xl bg-emerald-900 text-white text-center border border-gold-400 animate-fade-in">
+          <div class="w-12 h-12 bg-gold-500/20 rounded-full flex items-center justify-center mx-auto mb-3 text-gold-300">
+            <i data-lucide="check" class="w-6 h-6"></i>
+          </div>
+          <h4 class="font-serif text-2xl font-bold text-gold-300 mb-1">RSVP Received!</h4>
+          <p class="text-xs sm:text-sm text-stone-200">
+            Thank you so much! Your confirmation has been recorded. We cannot wait to celebrate with you!
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GOODWILL WISHES & GUESTBOOK ==================== -->
+  <section id="wishes" class="py-24 bg-stone-50 border-t border-gold-200/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-xl mx-auto mb-14">
+        <p class="font-script text-3xl text-gold-600 mb-1">Shower Them With Prayers</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">Goodwill Messages &amp; Love Notes</h2>
+        <div class="w-16 h-0.5 bg-gold-400 mx-auto my-3"></div>
+        <p class="text-sm text-stone-500">Leave your prayers, congratulations, and warmest wishes on the couple's digital wall.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Wish Submission Form -->
+        <div class="lg:col-span-5 glass-card p-6 sm:p-8">
+          <h3 class="font-serif text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
+            <i data-lucide="pen-tool" class="w-5 h-5 text-gold-600"></i>
+            <span>Sign the Guestbook</span>
+          </h3>
+          <form id="wish-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1" for="wish-author">Your Name / Family *</label>
+              <input type="text" id="wish-author" required placeholder="e.g. Auntie Chioma &amp; Family" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm bg-white/80">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1" for="wish-message">Your Message / Prayer *</label>
+              <textarea id="wish-message" rows="4" required placeholder="May your union be blessed with peace, joy, and fruitfulness..." class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm bg-white/80"></textarea>
+            </div>
+            <button type="submit" class="btn-gold w-full text-xs uppercase tracking-wider font-bold">
+              <i data-lucide="heart" class="w-4 h-4"></i>
+              <span>Post Your Blessing</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Wishes Masonry Grid -->
+        <div class="lg:col-span-7 space-y-4" id="wishes-wall-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GIFT REGISTRY & BANK DETAILS ==================== -->
+  <section id="registry" class="py-24 bg-white border-t border-gold-200/60">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <p class="font-script text-3xl text-gold-600 mb-1">Traditional Blessings &amp; Gifts</p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mb-3">Gift Registry &amp; Monetary Gifts</h2>
+      <div class="w-16 h-0.5 bg-gold-400 mx-auto mb-4"></div>
+      <p class="text-sm text-stone-600 max-w-xl mx-auto mb-10" id="registry-note">
+        Your presence and prayers are our greatest blessings. For friends and well-wishers who desire to honor our new home with traditional gifts or financial blessings, details are provided below:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left" id="registry-accounts-container">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-emerald-950 text-white pt-16 pb-12 border-t-2 border-gold-400">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
+      <div class="w-16 h-16 rounded-full border border-gold-400/80 bg-gold-500/10 flex items-center justify-center mx-auto text-gold-300 font-script text-3xl" id="footer-monogram">
+        A&amp;C
+      </div>
+
+      <h3 class="font-serif text-2xl sm:text-3xl font-bold text-gold-200 tracking-wider" id="footer-names">
+        Adaobi &amp; Chukwuemeka
+      </h3>
+
+      <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold" id="footer-hashtag">
+        #TheGoldenUnion2025
+      </p>
+
+      <p class="font-script text-2xl text-stone-300">
+        "Two souls, one destiny. Rooted in tradition, blessed forever."
+      </p>
+
+      <div class="w-24 h-px bg-gold-500/30 mx-auto"></div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 pt-4 gap-4">
+        <span>&copy; <span id="current-year">2026</span> Traditional Marriage Celebration. All Rights Reserved.</span>
+        
+        <!-- Discreet Link to Admin Portal -->
+        <a href="admin.html" class="inline-flex items-center gap-1.5 text-gold-400 hover:text-gold-200 transition-colors py-1 px-3 rounded-full border border-gold-500/30 hover:border-gold-400">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Admin Portal &amp; Settings</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LIGHTBOX MODAL ==================== -->
+  <div id="lightbox-modal" class="lightbox-modal">
+    <div class="relative max-w-4xl w-full text-center">
+      <button id="lightbox-close" class="absolute -top-12 right-0 text-white/80 hover:text-white p-2">
+        <i data-lucide="x" class="w-8 h-8"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Enlarged gallery photo" class="max-h-[80vh] mx-auto rounded-xl shadow-2xl border-2 border-gold-400/80 object-contain">
+      <p id="lightbox-caption" class="text-white font-serif text-lg mt-4"></p>
+    </div>
+  </div>
+
+  <!-- Main JavaScript App Logic -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
