@@ -47,6 +47,30 @@ window.DEFAULT_WEDDING_DATA = {
     autoplayPrompt: true
   },
 
+  // Optional External Response Delivery (RSVPs & Goodwill Wishes)
+  // Modes: "local" | "email" | "whatsapp" | "sheet" | "database"
+  integrations: {
+    mode: "local",
+    sendWishesToo: true,
+    email: {
+      provider: "web3forms", // "web3forms" | "formspree"
+      web3formsKey: "",
+      formspreeEndpoint: ""
+    },
+    whatsapp: {
+      phoneNumber: "", // e.g. "2348012345678" (digits only with country code)
+      autoOpen: false
+    },
+    sheet: {
+      webhookUrl: "" // Google Apps Script Web App URL
+    },
+    database: {
+      supabaseUrl: "",
+      supabaseAnonKey: "",
+      tableName: "wedding_submissions"
+    }
+  },
+
   // Cultural Rites Breakdown
   culturalHighlights: [
     {

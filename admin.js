@@ -55,6 +55,17 @@ document.addEventListener("DOMContentLoaded", () => {
     weddingData = window.DEFAULT_WEDDING_DATA;
   }
 
+  // Ensure integrations config exists even if loading an older localStorage snapshot
+  const defaultIntegrations = (window.DEFAULT_WEDDING_DATA && window.DEFAULT_WEDDING_DATA.integrations) || {};
+  weddingData.integrations = {
+    ...defaultIntegrations,
+    ...(weddingData.integrations || {}),
+    email: { ...(defaultIntegrations.email || {}), ...((weddingData.integrations && weddingData.integrations.email) || {}) },
+    whatsapp: { ...(defaultIntegrations.whatsapp || {}), ...((weddingData.integrations && weddingData.integrations.whatsapp) || {}) },
+    sheet: { ...(defaultIntegrations.sheet || {}), ...((weddingData.integrations && weddingData.integrations.sheet) || {}) },
+    database: { ...(defaultIntegrations.database || {}), ...((weddingData.integrations && weddingData.integrations.database) || {}) }
+  };
+
   // 2. Initialize Lucide Icons
   if (window.lucide) {
     window.lucide.createIcons();
@@ -76,13 +87,26 @@ document.addEventListener("DOMContentLoaded", () => {
   setupRSVPManager(weddingData);
 
   // 8. Setup Wishes Moderation
-  setupWishesManager(weddingData);
+  const refreshWishesUI = setupWishesManager(weddingData);
+
+  // 8B. Setup Optional Response Delivery Integrations
+  setupIntegrationsEditor(weddingData);
 
   // 9. Setup Global Save & Data Export
   setupExportAndSave(weddingData);
 
   // 10. Setup Security Form
   setupSecurity(weddingData);
+
+  // Attach cloud sync listeners if available
+  const btnSyncRsvps = document.getElementById("btn-sync-cloud-rsvps");
+  if (btnSyncRsvps) {
+    btnSyncRsvps.addEventListener("click", () => syncFromSupabase(weddingData, "rsvp", btnSyncRsvps, () => setupRSVPManager(weddingData)));
+  }
+  const btnSyncWishes = document.getElementById("btn-sync-cloud-wishes");
+  if (btnSyncWishes) {
+    btnSyncWishes.addEventListener("click", () => syncFromSupabase(weddingData, "wish", btnSyncWishes, refreshWishesUI));
+  }
 });
 
 /**
@@ -230,6 +254,24 @@ function populateAdminForms(data) {
   if (registry) {
     setVal("f-registryNote", registry.note);
   }
+
+  // Integrations
+  const cfg = data.integrations || {};
+  const modeRadio = document.querySelector(`input[name="integration-mode"][value="${cfg.mode || 'local'}"]`);
+  if (modeRadio) modeRadio.checked = true;
+  const wishesToggle = document.getElementById("f-sendWishesToo");
+  if (wishesToggle) wishesToggle.checked = cfg.sendWishesToo !== false;
+
+  setVal("f-emailProvider", (cfg.email && cfg.email.provider) || "web3forms");
+  setVal("f-web3formsKey", cfg.email && cfg.email.web3formsKey);
+  setVal("f-formspreeEndpoint", cfg.email && cfg.email.formspreeEndpoint);
+  setVal("f-waPhone", cfg.whatsapp && cfg.whatsapp.phoneNumber);
+  const waAuto = document.getElementById("f-waAutoOpen");
+  if (waAuto) waAuto.checked = !!(cfg.whatsapp && cfg.whatsapp.autoOpen);
+  setVal("f-sheetWebhook", cfg.sheet && cfg.sheet.webhookUrl);
+  setVal("f-supabaseUrl", cfg.database && cfg.database.supabaseUrl);
+  setVal("f-supabaseKey", cfg.database && cfg.database.supabaseAnonKey);
+  setVal("f-supabaseTable", (cfg.database && cfg.database.tableName) || "wedding_submissions");
 }
 
 function setVal(id, val) {
@@ -270,6 +312,31 @@ function syncFormsToData(data) {
 
   data.registry = data.registry || {};
   data.registry.note = document.getElementById("f-registryNote").value.trim();
+
+  const selectedMode = document.querySelector('input[name="integration-mode"]:checked');
+  const modeVal = selectedMode ? selectedMode.value : "local";
+  data.integrations = {
+    mode: modeVal,
+    sendWishesToo: !!document.getElementById("f-sendWishesToo")?.checked,
+    email: {
+      provider: document.getElementById("f-emailProvider")?.value || "web3forms",
+      web3formsKey: document.getElementById("f-web3formsKey")?.value.trim() || "",
+      formspreeEndpoint: document.getElementById("f-formspreeEndpoint")?.value.trim() || ""
+    },
+    whatsapp: {
+      phoneNumber: document.getElementById("f-waPhone")?.value.trim() || "",
+      autoOpen: !!document.getElementById("f-waAutoOpen")?.checked
+    },
+    sheet: {
+      webhookUrl: document.getElementById("f-sheetWebhook")?.value.trim() || ""
+    },
+    database: {
+      supabaseUrl: document.getElementById("f-supabaseUrl")?.value.trim() || "",
+      supabaseAnonKey: document.getElementById("f-supabaseKey")?.value.trim() || "",
+      tableName: document.getElementById("f-supabaseTable")?.value.trim() || "wedding_submissions"
+    }
+  };
+  updateIntegrationUIState(modeVal);
 }
 
 /**
@@ -878,6 +945,180 @@ function setupWishesManager(data) {
   }
 
   render();
+  return render;
+}
+
+/**
+ * Update sidebar mode badge, active delivery panel, and Cloud Sync button visibility
+ */
+function updateIntegrationUIState(mode) {
+  const badge = document.getElementById("badge-integration-mode");
+  if (badge) badge.textContent = mode || "local";
+
+  document.querySelectorAll(".integration-panel").forEach(panel => {
+    panel.classList.toggle("hidden", panel.id !== `cfg-panel-${mode}`);
+  });
+
+  const isDb = mode === "database";
+  ["btn-sync-cloud-rsvps", "btn-sync-cloud-wishes"].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.classList.toggle("hidden", !isDb);
+      btn.classList.toggle("flex", isDb);
+    }
+  });
+}
+
+/**
+ * Setup Optional Response Delivery UI & Copy Snippets
+ */
+function setupIntegrationsEditor(data) {
+  const modeRadios = document.querySelectorAll('input[name="integration-mode"]');
+  const emailProviderSelect = document.getElementById("f-emailProvider");
+  const web3Group = document.getElementById("email-web3forms-group");
+  const formspreeGroup = document.getElementById("email-formspree-group");
+
+  function syncEmailFields() {
+    const isFormspree = emailProviderSelect && emailProviderSelect.value === "formspree";
+    if (web3Group) web3Group.classList.toggle("hidden", isFormspree);
+    if (formspreeGroup) formspreeGroup.classList.toggle("hidden", !isFormspree);
+  }
+
+  modeRadios.forEach(radio => {
+    radio.addEventListener("change", (e) => {
+      updateIntegrationUIState(e.target.value);
+    });
+  });
+
+  if (emailProviderSelect) {
+    emailProviderSelect.addEventListener("change", syncEmailFields);
+    syncEmailFields();
+  }
+
+  updateIntegrationUIState((data.integrations && data.integrations.mode) || "local");
+
+  const copyWithFeedback = (btn, text) => {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    });
+  };
+
+  const btnCopyAppsScript = document.getElementById("btn-copy-apps-script");
+  if (btnCopyAppsScript) {
+    btnCopyAppsScript.addEventListener("click", () => {
+      const script = [
+        "function doPost(e) {",
+        "  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();",
+        "  var data = JSON.parse(e.postData.contents);",
+        "  if (sheet.getLastRow() === 0) {",
+        "    sheet.appendRow(['Timestamp', 'Type', 'Name', 'Status', 'Guests', 'Phone', 'Email', 'Message']);",
+        "  }",
+        "  sheet.appendRow([",
+        "    new Date().toISOString(),",
+        "    data.type || 'rsvp',",
+        "    data.name || '',",
+        "    data.status || '',",
+        "    data.guests || '',",
+        "    data.phone || '',",
+        "    data.email || '',",
+        "    data.note || data.message || ''",
+        "  ]);",
+        "  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+        "}"
+      ].join("\n");
+      copyWithFeedback(btnCopyAppsScript, script);
+    });
+  }
+
+  const btnCopySql = document.getElementById("btn-copy-supabase-sql");
+  if (btnCopySql) {
+    btnCopySql.addEventListener("click", () => {
+      const sql = [
+        "create table if not exists wedding_submissions (",
+        "  id bigint generated by default as identity primary key,",
+        "  type text not null,",
+        "  name text not null,",
+        "  email text,",
+        "  phone text,",
+        "  status text,",
+        "  guests integer,",
+        "  message text,",
+        "  couple_hashtag text,",
+        "  submitted_at timestamptz default now()",
+        ");",
+        "",
+        "alter table wedding_submissions enable row level security;",
+        "",
+        "create policy \"Allow public inserts\" on wedding_submissions for insert to anon with check (true);",
+        "create policy \"Allow public reads\" on wedding_submissions for select to anon using (true);"
+      ].join("\n");
+      copyWithFeedback(btnCopySql, sql);
+    });
+  }
+}
+
+/**
+ * Fetch RSVPs or Wishes from Supabase into the Admin Dashboard
+ */
+async function syncFromSupabase(data, type, btn, onDone) {
+  syncFormsToData(data);
+  const db = (data.integrations && data.integrations.database) || {};
+  if (!db.supabaseUrl || !db.supabaseAnonKey) {
+    alert("Please enter your Supabase Project URL and Anon Key in Response Delivery first.");
+    return;
+  }
+
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Syncing...";
+
+  try {
+    const baseUrl = db.supabaseUrl.replace(/\/+$/, "");
+    const table = db.tableName || "wedding_submissions";
+    const res = await fetch(`${baseUrl}/rest/v1/${encodeURIComponent(table)}?type=eq.${type}&order=submitted_at.desc`, {
+      headers: {
+        "apikey": db.supabaseAnonKey,
+        "Authorization": `Bearer ${db.supabaseAnonKey}`
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+
+    if (type === "rsvp") {
+      data.rsvps = rows.map(r => ({
+        id: "cloud-" + (r.id || r.submitted_at),
+        name: r.name,
+        email: r.email || "",
+        phone: r.phone || "",
+        status: r.status || "attending",
+        guests: typeof r.guests === "number" ? r.guests : 1,
+        note: r.message || "",
+        createdAt: r.submitted_at || ""
+      }));
+    } else {
+      data.wishes = rows.map(r => ({
+        id: "cloud-" + (r.id || r.submitted_at),
+        name: r.name,
+        message: r.message || "",
+        hearts: 1,
+        date: r.submitted_at
+          ? new Date(r.submitted_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+          : "Recent"
+      }));
+    }
+
+    saveData(data);
+    if (typeof onDone === "function") onDone();
+    alert(`Synced ${rows.length} ${type === "rsvp" ? "RSVP(s)" : "wish(es)"} from Supabase!`);
+  } catch (err) {
+    alert("Could not sync from Supabase: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origHtml;
+    if (window.lucide) window.lucide.createIcons();
+  }
 }
 
 /**

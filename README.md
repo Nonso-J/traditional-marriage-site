@@ -13,6 +13,7 @@ Crafted with royalty, elegance, and romantic touches inspired by top-tier weddin
 - **Photo & Lookbook Gallery**: Pre-wedding and traditional attire with category filters and full-screen lightbox modal.
 - **Digital RSVP System**: Collects attendance status, guest counts (+1s), contact details, and dietary notes.
 - **Goodwill Wishes & Guestbook Wall**: Interactive guestbook where family and friends post prayers and react with hearts.
+- **Optional Live Response Delivery**: Choose in Admin Studio whether RSVPs & Wishes stay **Local Only**, go straight to your **Email** (Web3Forms / Formspree), open **WhatsApp**, log into a **Google Sheet**, or save to a free **Supabase Database** (with 1-click cloud sync back into Admin Studio).
 - **Bank & Monetary Gift Registry**: Bank account cards with 1-click "Copy Account Number" toast.
 - **Secure Admin Studio (`/admin.html`)**: Complete password-protected portal to customize all text, photos, colors, manage RSVPs, export guest spreadsheets (CSV), and prepare for permanent hosting.
 

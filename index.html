@@ -455,21 +455,27 @@
             <textarea id="rsvp-note" rows="3" placeholder="Leave a sweet congratulatory note for the couple..." class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm transition-all bg-white/80"></textarea>
           </div>
 
-          <button type="submit" class="btn-gold w-full !py-3.5 text-sm uppercase tracking-wider font-bold">
+          <button type="submit" id="rsvp-submit-btn" class="btn-gold w-full !py-3.5 text-sm uppercase tracking-wider font-bold">
             <i data-lucide="send" class="w-4 h-4"></i>
-            <span>Submit RSVP</span>
+            <span id="rsvp-submit-label">Submit RSVP</span>
           </button>
         </form>
 
         <!-- Success Toast Message -->
-        <div id="rsvp-success-message" class="hidden mt-6 p-6 rounded-2xl bg-emerald-900 text-white text-center border border-gold-400 animate-fade-in">
-          <div class="w-12 h-12 bg-gold-500/20 rounded-full flex items-center justify-center mx-auto mb-3 text-gold-300">
+        <div id="rsvp-success-message" class="hidden mt-6 p-6 rounded-2xl bg-emerald-900 text-white text-center border border-gold-400 animate-fade-in space-y-3">
+          <div class="w-12 h-12 bg-gold-500/20 rounded-full flex items-center justify-center mx-auto text-gold-300">
             <i data-lucide="check" class="w-6 h-6"></i>
           </div>
-          <h4 class="font-serif text-2xl font-bold text-gold-300 mb-1">RSVP Received!</h4>
-          <p class="text-xs sm:text-sm text-stone-200">
+          <h4 class="font-serif text-2xl font-bold text-gold-300">RSVP Received!</h4>
+          <p class="text-xs sm:text-sm text-stone-200" id="rsvp-delivery-note">
             Thank you so much! Your confirmation has been recorded. We cannot wait to celebrate with you!
           </p>
+          <div id="rsvp-whatsapp-action" class="hidden pt-2">
+            <a id="rsvp-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold !py-2.5 !px-5 text-xs uppercase tracking-wider">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>Send RSVP via WhatsApp</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -501,11 +507,20 @@
               <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1" for="wish-message">Your Message / Prayer *</label>
               <textarea id="wish-message" rows="4" required placeholder="May your union be blessed with peace, joy, and fruitfulness..." class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-200 outline-none text-sm bg-white/80"></textarea>
             </div>
-            <button type="submit" class="btn-gold w-full text-xs uppercase tracking-wider font-bold">
+            <button type="submit" id="wish-submit-btn" class="btn-gold w-full text-xs uppercase tracking-wider font-bold">
               <i data-lucide="heart" class="w-4 h-4"></i>
-              <span>Post Your Blessing</span>
+              <span id="wish-submit-label">Post Your Blessing</span>
             </button>
           </form>
+          <div id="wish-feedback-message" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-2">
+            <p class="font-semibold" id="wish-delivery-note">Your blessing has been added to the wall!</p>
+            <div id="wish-whatsapp-action" class="hidden">
+              <a id="wish-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>Send Blessing on WhatsApp</span>
+              </a>
+            </div>
+          </div>
         </div>
 
         <!-- Live Wishes Masonry Grid -->

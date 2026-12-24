@@ -17,6 +17,17 @@ document.addEventListener("DOMContentLoaded", () => {
     weddingData = window.DEFAULT_WEDDING_DATA;
   }
 
+  // Ensure integrations config exists even if loading an older localStorage snapshot
+  const defaultIntegrations = (window.DEFAULT_WEDDING_DATA && window.DEFAULT_WEDDING_DATA.integrations) || {};
+  weddingData.integrations = {
+    ...defaultIntegrations,
+    ...(weddingData.integrations || {}),
+    email: { ...(defaultIntegrations.email || {}), ...((weddingData.integrations && weddingData.integrations.email) || {}) },
+    whatsapp: { ...(defaultIntegrations.whatsapp || {}), ...((weddingData.integrations && weddingData.integrations.whatsapp) || {}) },
+    sheet: { ...(defaultIntegrations.sheet || {}), ...((weddingData.integrations && weddingData.integrations.sheet) || {}) },
+    database: { ...(defaultIntegrations.database || {}), ...((weddingData.integrations && weddingData.integrations.database) || {}) }
+  };
+
   // 2. Initialize Lucide Icons
   if (window.lucide) {
     window.lucide.createIcons();
@@ -458,11 +469,159 @@ function setupGallery(galleryItems) {
 }
 
 /**
+ * Build a formatted WhatsApp message URL for RSVPs or Wishes
+ */
+function buildWhatsAppUrl(data, kind, payload) {
+  const rawPhone = (data.integrations && data.integrations.whatsapp && data.integrations.whatsapp.phoneNumber) || "";
+  const phone = rawPhone.replace(/[^\d]/g, "");
+  if (!phone) return null;
+
+  const coupleNames = `${data.couple.brideFirstName} & ${data.couple.groomFirstName}`;
+  const lines = kind === "rsvp"
+    ? [
+        `*Wedding RSVP - ${coupleNames}*`,
+        `Name: ${payload.name}`,
+        `Status: ${payload.status === "attending" ? "Joyfully Attending" : "Regretfully Declined"}`,
+        payload.status === "attending" ? `Guests: ${payload.guests}` : null,
+        payload.phone ? `Phone: ${payload.phone}` : null,
+        payload.email ? `Email: ${payload.email}` : null,
+        payload.note ? `Note: ${payload.note}` : null
+      ]
+    : [
+        `*Goodwill Blessing - ${coupleNames}*`,
+        `From: ${payload.name}`,
+        `Message: "${payload.message}"`
+      ];
+
+  const text = encodeURIComponent(lines.filter(Boolean).join("\n"));
+  return `https://wa.me/${phone}?text=${text}`;
+}
+
+/**
+ * Deliver RSVP or Wish to the configured optional external channel
+ */
+async function deliverSubmission(data, kind, payload) {
+  const cfg = data.integrations || { mode: "local" };
+  const mode = cfg.mode || "local";
+
+  if (mode === "local") {
+    return { ok: true, channel: "local" };
+  }
+  if (kind === "wish" && cfg.sendWishesToo === false) {
+    return { ok: true, channel: "local" };
+  }
+
+  const coupleNames = `${data.couple.brideFirstName} & ${data.couple.groomFirstName}`;
+
+  if (mode === "whatsapp") {
+    const whatsappUrl = buildWhatsAppUrl(data, kind, payload);
+    if (!whatsappUrl) {
+      return { ok: false, channel: "whatsapp", reason: "WhatsApp number not configured" };
+    }
+    if (cfg.whatsapp && cfg.whatsapp.autoOpen) {
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    }
+    return { ok: true, channel: "whatsapp", whatsappUrl };
+  }
+
+  if (mode === "email") {
+    const emailCfg = cfg.email || {};
+    const subject = kind === "rsvp"
+      ? `New Wedding RSVP (${payload.status}) - ${payload.name} | ${coupleNames}`
+      : `New Wedding Blessing from ${payload.name} | ${coupleNames}`;
+
+    if (emailCfg.provider === "formspree") {
+      if (!emailCfg.formspreeEndpoint) {
+        return { ok: false, channel: "email", reason: "Formspree endpoint missing" };
+      }
+      const res = await fetch(emailCfg.formspreeEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ _subject: subject, type: kind, ...payload })
+      });
+      return { ok: res.ok, channel: "email" };
+    }
+
+    // Default email provider: Web3Forms
+    if (!emailCfg.web3formsKey) {
+      return { ok: false, channel: "email", reason: "Web3Forms access key missing" };
+    }
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: emailCfg.web3formsKey,
+        subject,
+        from_name: `${coupleNames} Wedding Site`,
+        type: kind,
+        ...payload
+      })
+    });
+    const json = await res.json().catch(() => ({}));
+    return { ok: res.ok && json.success !== false, channel: "email" };
+  }
+
+  if (mode === "sheet") {
+    const webhookUrl = cfg.sheet && cfg.sheet.webhookUrl;
+    if (!webhookUrl) {
+      return { ok: false, channel: "sheet", reason: "Google Sheet Web App URL missing" };
+    }
+    // Google Apps Script Web Apps do not return CORS preflight headers for application/json
+    await fetch(webhookUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ type: kind, couple: coupleNames, ...payload })
+    });
+    return { ok: true, channel: "sheet" };
+  }
+
+  if (mode === "database") {
+    const db = cfg.database || {};
+    if (!db.supabaseUrl || !db.supabaseAnonKey) {
+      return { ok: false, channel: "database", reason: "Supabase URL or key missing" };
+    }
+    const baseUrl = db.supabaseUrl.replace(/\/+$/, "");
+    const table = db.tableName || "wedding_submissions";
+    const row = {
+      type: kind,
+      name: payload.name,
+      email: payload.email || null,
+      phone: payload.phone || null,
+      status: payload.status || null,
+      guests: typeof payload.guests === "number" ? payload.guests : null,
+      message: kind === "rsvp" ? (payload.note || null) : (payload.message || null),
+      couple_hashtag: data.couple.hashtag || null,
+      submitted_at: payload.createdAt || new Date().toISOString()
+    };
+
+    const res = await fetch(`${baseUrl}/rest/v1/${encodeURIComponent(table)}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": db.supabaseAnonKey,
+        "Authorization": `Bearer ${db.supabaseAnonKey}`,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(row)
+    });
+    return { ok: res.ok, channel: "database" };
+  }
+
+  return { ok: true, channel: "local" };
+}
+
+/**
  * Setup RSVP Form
  */
 function setupRSVPForm(data) {
   const form = document.getElementById("rsvp-form");
   const successBox = document.getElementById("rsvp-success-message");
+  const deliveryNote = document.getElementById("rsvp-delivery-note");
+  const waAction = document.getElementById("rsvp-whatsapp-action");
+  const waLink = document.getElementById("rsvp-whatsapp-link");
+  const submitBtn = document.getElementById("rsvp-submit-btn");
+  const submitLabel = document.getElementById("rsvp-submit-label");
   const statusInputs = document.querySelectorAll('input[name="rsvp-status"]');
   const guestGroup = document.getElementById("guest-count-group");
 
@@ -478,7 +637,7 @@ function setupRSVPForm(data) {
     });
   });
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const name = document.getElementById("rsvp-name").value.trim();
@@ -499,10 +658,38 @@ function setupRSVPForm(data) {
       createdAt: new Date().toISOString()
     };
 
-    // Save to Data & LocalStorage
+    // Always save locally as backup
     data.rsvps = data.rsvps || [];
     data.rsvps.unshift(newRSVP);
     localStorage.setItem("TRADITIONAL_WEDDING_DATA", JSON.stringify(data));
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitLabel) submitLabel.textContent = "Sending...";
+
+    let result = { ok: true, channel: "local" };
+    try {
+      result = await deliverSubmission(data, "rsvp", newRSVP);
+    } catch (err) {
+      console.warn("External RSVP delivery failed, saved locally:", err);
+      result = { ok: false, channel: data.integrations?.mode || "local" };
+    }
+
+    if (submitBtn) submitBtn.disabled = false;
+    if (submitLabel) submitLabel.textContent = "Submit RSVP";
+
+    if (deliveryNote) {
+      if (result.channel === "whatsapp" && result.whatsappUrl) {
+        deliveryNote.textContent = "Your RSVP is ready! Tap the button below to send it directly to the couple on WhatsApp.";
+        if (waAction && waLink) {
+          waLink.href = result.whatsappUrl;
+          waAction.classList.remove("hidden");
+        }
+      } else if (result.ok && result.channel !== "local") {
+        deliveryNote.textContent = "Thank you so much! Your RSVP has been delivered directly to the couple. We cannot wait to celebrate with you!";
+      } else if (!result.ok) {
+        deliveryNote.textContent = "Your RSVP was saved on this device, though external delivery could not complete right now.";
+      }
+    }
 
     // Show celebration confetti
     if (window.confetti && status === "attending") {
@@ -517,6 +704,7 @@ function setupRSVPForm(data) {
     form.reset();
     form.style.display = "none";
     successBox.classList.remove("hidden");
+    if (window.lucide) window.lucide.createIcons();
   });
 }
 
@@ -526,6 +714,12 @@ function setupRSVPForm(data) {
 function setupWishesWall(data) {
   const form = document.getElementById("wish-form");
   const container = document.getElementById("wishes-wall-container");
+  const feedbackBox = document.getElementById("wish-feedback-message");
+  const deliveryNote = document.getElementById("wish-delivery-note");
+  const waAction = document.getElementById("wish-whatsapp-action");
+  const waLink = document.getElementById("wish-whatsapp-link");
+  const submitBtn = document.getElementById("wish-submit-btn");
+  const submitLabel = document.getElementById("wish-submit-label");
 
   if (!container) return;
 
@@ -569,8 +763,42 @@ function setupWishesWall(data) {
     if (window.lucide) window.lucide.createIcons();
   }
 
+  // If Supabase database mode is enabled, try loading shared cloud wishes
+  async function loadCloudWishesIfEnabled() {
+    const cfg = data.integrations || {};
+    const db = cfg.database || {};
+    if (cfg.mode !== "database" || !db.supabaseUrl || !db.supabaseAnonKey) return;
+
+    try {
+      const baseUrl = db.supabaseUrl.replace(/\/+$/, "");
+      const table = db.tableName || "wedding_submissions";
+      const res = await fetch(`${baseUrl}/rest/v1/${encodeURIComponent(table)}?type=eq.wish&order=submitted_at.desc&limit=50`, {
+        headers: {
+          "apikey": db.supabaseAnonKey,
+          "Authorization": `Bearer ${db.supabaseAnonKey}`
+        }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        data.wishes = rows.map(r => ({
+          id: "cloud-" + (r.id || r.submitted_at),
+          name: r.name,
+          message: r.message || "",
+          hearts: 1,
+          date: r.submitted_at
+            ? new Date(r.submitted_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+            : "Recent"
+        }));
+        renderWishes();
+      }
+    } catch (err) {
+      console.warn("Could not load cloud wishes, showing local wishes:", err);
+    }
+  }
+
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const author = document.getElementById("wish-author").value.trim();
       const message = document.getElementById("wish-message").value.trim();
@@ -580,12 +808,44 @@ function setupWishesWall(data) {
         name: author,
         message,
         hearts: 1,
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        createdAt: new Date().toISOString()
       };
 
       data.wishes = data.wishes || [];
       data.wishes.unshift(newWish);
       localStorage.setItem("TRADITIONAL_WEDDING_DATA", JSON.stringify(data));
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = "Posting...";
+
+      let result = { ok: true, channel: "local" };
+      try {
+        result = await deliverSubmission(data, "wish", newWish);
+      } catch (err) {
+        console.warn("External wish delivery failed, saved locally:", err);
+        result = { ok: false, channel: data.integrations?.mode || "local" };
+      }
+
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = "Post Your Blessing";
+
+      if (feedbackBox && deliveryNote) {
+        feedbackBox.classList.remove("hidden");
+        if (waAction) waAction.classList.add("hidden");
+
+        if (result.channel === "whatsapp" && result.whatsappUrl) {
+          deliveryNote.textContent = "Your blessing was posted! Tap below to also send it on WhatsApp:";
+          if (waAction && waLink) {
+            waLink.href = result.whatsappUrl;
+            waAction.classList.remove("hidden");
+          }
+        } else if (result.ok && result.channel !== "local") {
+          deliveryNote.textContent = "Thank you! Your blessing has been posted and delivered to the couple.";
+        } else {
+          deliveryNote.textContent = "Your blessing has been added to the wall!";
+        }
+      }
 
       form.reset();
       renderWishes();
@@ -593,10 +853,12 @@ function setupWishesWall(data) {
       if (window.confetti) {
         window.confetti({ particleCount: 40, spread: 50, origin: { y: 0.8 } });
       }
+      if (window.lucide) window.lucide.createIcons();
     });
   }
 
   renderWishes();
+  loadCloudWishesIfEnabled();
 }
 
 /**
